@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>iCuboteca de lectura</title>
+<meta name="description" content="Catálogo de iCubos de lectura interactiva: filtra por libro, curso y autor, descarga la plantilla para plegar y abre el contenido de cada cara.">
+<style>
+:root{--bg:#f7f5ef;--card:#fff;--ink:#1d2433;--mut:#5b6475;--line:#e2ded3;--acc:#1f6f86;--warn:#8a4b00;--warnbg:#fff1d6}
+@media (prefers-color-scheme:dark){:root{--bg:#12161f;--card:#1b212d;--ink:#eef0f5;--mut:#a7afc0;--line:#303849;--acc:#6cc3dc;--warn:#ffd28a;--warnbg:#3a2c12}}
+:root[data-theme=light]{--bg:#f7f5ef;--card:#fff;--ink:#1d2433;--mut:#5b6475;--line:#e2ded3;--acc:#1f6f86;--warn:#8a4b00;--warnbg:#fff1d6}
+:root[data-theme=dark]{--bg:#12161f;--card:#1b212d;--ink:#eef0f5;--mut:#a7afc0;--line:#303849;--acc:#6cc3dc;--warn:#ffd28a;--warnbg:#3a2c12}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{position:relative;max-width:1200px;margin:auto;padding:28px 18px 48px}header{padding-right:130px}
+h1{margin:0 0 6px;font-size:2rem}h2{font-size:1.1rem;margin:28px 0 8px}p{margin:0 0 8px}a{color:var(--acc)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>📚 iCuboteca de lectura</h1>
+<p style="max-width:70ch;color:var(--mut)">Un libro en cada cubo y seis puertas para entrar en él: leer, escuchar, comprender con apoyos, ver, jugar e informarse. Busca tu iCubo, descarga la plantilla para montarlo o abre cualquiera de sus caras desde aquí. Solo necesitas un móvil o una tableta.</p>
+</header>
+
+<style>
+.how{margin:18px 0 0}
+.how summary{display:inline-block;list-style:none;cursor:pointer;background:var(--acc);color:var(--card);border-radius:8px;padding:9px 16px;font-weight:600}
+.how summary::-webkit-details-marker{display:none}
+.how div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 18px 12px;margin-top:8px;max-width:70ch}
+</style>
+<details class="how"><summary>✂️ Cómo montar un iCubo</summary><div>
+<ol>
+<li>Imprime la plantilla en cartulina (180 g o más) al 100 %, sin «ajustar a la página».</li>
+<li>Recorta por el contorno exterior, incluidas las solapas.</li>
+<li>Pliega por las líneas continuas y pega cada solapa por dentro.</li>
+<li>Antes de prestarlo, prueba los seis QR con un móvil.</li>
+</ol>
+<p><a href="https://docs.google.com/document/d/1PAT-B0cMjrjUubQycteXy7Ik7ONsv1YpAoZtSB6swW0/edit?usp=sharing" target="_blank" rel="noopener">ℹ️ Abrir las instrucciones de uso del iCubo</a></p>
+</div></details>
+
+<style>
+.filters{display:flex;flex-wrap:wrap;gap:12px;margin:20px 0 10px;align-items:end}
+.filters label{display:flex;flex-direction:column;font-size:.8rem;color:var(--mut);gap:4px;flex:1 1 180px}
+.filters select,.filters button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.filters button{cursor:pointer}
+#count{color:var(--mut);font-size:.9rem}
+</style>
+<form class="filters" id="f">
+<label>Libro<select id="fb"><option value="">Todos los libros</option></select></label>
+<label>Curso<select id="fc"><option value="">Todos los cursos</option></select></label>
+<label>Autor<select id="fa"><option value="">Todos los autores</option></select></label>
+<button type="reset">Quitar filtros</button>
+</form>
+<p id="count" aria-live="polite"></p>
+
+<style>
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.top{display:flex;gap:14px;justify-content:center;align-items:stretch}
+.faces{display:flex;flex-direction:column;justify-content:space-between;gap:6px;width:128px}
+.face{display:block;text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:.9rem}
+.face:hover,.face:focus-visible,.dl:hover{border-color:var(--acc)}
+.card .cover{width:158px;height:232px;object-fit:contain;margin:0;box-sizing:border-box}
+.meta{text-align:center}.meta strong{display:block;font-size:1.1rem;line-height:1.3}
+.dl{font:inherit;cursor:pointer;background:var(--acc);color:var(--card);border:1px solid transparent;border-radius:8px;padding:9px 12px;text-decoration:none;text-align:center;margin-top:auto}
+.courses{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin:8px 0 0}
+.courses button{font:inherit;font-size:.75rem;cursor:pointer;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:99px;padding:3px 9px}
+.courses button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--card)}
+.sub{display:block;color:var(--mut);font-size:.85rem}
+.tag{display:inline-block;background:var(--warnbg);color:var(--warn);border-radius:6px;padding:2px 6px;font-size:.72rem;margin-top:4px}
+.face .tag{display:block;margin:2px 0 0;font-size:.65rem}
+</style>
+<div class="cards" id="rows"></div>
+<p id="msg" role="status" class="sub"></p>
+
+<style>
+.corner{position:absolute;right:18px;top:20px;width:110px;height:110px;display:grid;place-items:center;perspective:500px;z-index:5;border-radius:16px}
+.corner:focus-visible{outline:3px solid var(--acc)}
+.cube{--s:66px;width:var(--s);height:var(--s);position:relative;transform-style:preserve-3d;transform:rotateX(-24deg) rotateY(35deg);transition:transform 1.8s ease-in-out}
+.cube span{position:absolute;inset:0;background:#fff;border:3px solid var(--c);box-sizing:border-box;padding:4px}
+.cube svg{display:block;width:100%;height:100%}
+.tip{position:absolute;bottom:-12px;font-size:.7rem;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:1px 6px;white-space:nowrap}
+@media(max-width:600px){.corner{right:8px;top:16px;width:84px;height:84px}header{padding-right:80px;min-height:96px}h1{font-size:1.6rem}.cube{--s:48px}}
+</style>
+<a class="corner" href="https://drive.google.com/drive/folders/1dttyrDfwrBA4uSncETZDazAScWcKcHVy" target="_blank" rel="noopener" aria-label="Abrir la carpeta de iCubos en Google Drive" title="Abrir la carpeta de iCubos">
+<div class="cube" id="cube"></div><span class="tip">Abrir carpeta</span></a>
+<style>
+.cover{display:block;width:96px;height:auto;border-radius:6px;border:1px solid var(--line);margin-bottom:8px;background:#fff}
+.nocover{height:136px;box-sizing:border-box;display:grid;place-items:center;text-align:center;font-weight:700;background:var(--warnbg);color:var(--warn)}
+dialog{width:min(480px,92vw);box-sizing:border-box;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);padding:18px 20px}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+dialog h2{margin:0 0 12px}
+dialog .head{display:flex;gap:14px;align-items:flex-start;margin-bottom:12px}
+dialog .cover{width:120px;flex:none}dialog .nocover{height:170px}
+dialog dl{margin:0;font-size:.9rem}dialog dt{color:var(--mut);font-size:.75rem}dialog dd{margin:0 0 6px}
+dialog button{font:inherit;cursor:pointer;background:var(--acc);color:var(--card);border:0;border-radius:8px;padding:7px 16px}
+</style>
+<dialog id="pop" aria-labelledby="poptitle"><div id="popbody"></div><form method="dialog"><button>Cerrar</button></form></dialog>
+</main>
+
+<script>
+const D='https://drive.google.com/file/d/', G='https://docs.google.com/document/d/';
+const info=G+'1PAT-B0cMjrjUubQycteXy7Ik7ONsv1YpAoZtSB6swW0/edit?usp=sharing';
+const juulBook='https://www.loguezediciones.es/libro/ver_libro_coleccion?id=124', juulVideo='https://youtu.be/Ktml-MWkNDE?si=5K_teu5qDFfyqjX3';
+// Para añadir un iCubo: un objeto más en esta lista y su PDF en plantillas/
+const CUBES=[
+{book:'El Principito',author:'Antoine de Saint-Exupéry',courses:['Primaria y ESO (por concretar)'],pdf:'iCubo_Principito.pdf',
+ faces:['https://digitales.bcn.gob.ar/files/textos/El-Principitocompleto.pdf','https://www.ivoox.com/podcast-principito-audiolibros-castellano_sq_f1682253_1.html','https://planetafacil.plenainclusion.org/wp-content/uploads/2019/07/el_principito_lf_1.0.pdf','https://www.youtube.com/watch?v=xMdrJknUCQA','https://penguinaula.com/es/docs/GL/GD-El-Principito-PRIM-y-ESO_182660.pdf',info]},
+{book:'Alicia en el País de las Maravillas',author:'Lewis Carroll',courses:['3.º de primaria'],pdf:'iCubo_Alicia.pdf',
+ faces:['https://www.ucm.es/data/cont/docs/119-2014-02-19-Carroll.AliciaEnElPaisDeLasMaravillas.pdf','https://open.spotify.com/episode/0TUb8wLnAgaeYJmoCRdPve',D+'1ol6wiqZKIHpUvd75MJZdwr6Ey-lLoMuu/view','https://www.youtube.com/watch?v=O5yczNaLPZY&list=PLYZiby__3aaGWR9BKfBCfGfDcY6I-js4c&index=1',D+'1ZjIVXUvlug3rsLuDxg1kzCY_g8OiuBrO/view',info]},
+{book:'Juul',author:'Gregie de Maeyer',courses:['6.º de primaria'],pdf:'iCubo_Juul_6primaria.pdf',notes:{1:'Audio por grabar'},
+ faces:[juulBook,G+'1qghptiIE24EH5U3LaBU-CJPeaXLgRr6efr_6GAbWmP4/edit?usp=sharing',D+'1t2wJwiXphk6wu7-orFJC66XapAvpEatK/view',juulVideo,D+'1qPMXFDre1zEgs4oyN64ZW-rfmn7hItW6/view',D+'16c-Q4cFxVzFxGi7F7E3TCs8Q55wwG34U/view']},
+{book:'Juul',author:'Gregie de Maeyer',courses:['1.º de ESO','2.º de ESO'],pdf:'iCubo_Juul_ESO.pdf',notes:{1:'Audio por grabar'},
+ faces:[juulBook,G+'1D_NPQBktKWCYjXtZBI8lMAUZ1YIhdpy7Ub98yOU3gl0/edit?usp=sharing',G+'1F29TnPWc0InOMnLhjF63AKpDPxa-E2CmsreGZEVGH34/edit?usp=sharing',juulVideo,G+'1RtnxMZHPOmwKcArlTkq7uxW2bS_O1ndtDD_Wvx_tJR4/edit?usp=sharing',G+'1hqa62uJcNScD8VvXEYj0RHVjj1--fUdD_HyuQZlyeFA/edit?usp=sharing']}
+];
+const NAMES=['📖 Libro','🔊 Audio','🧩 Adaptada','🎬 Vídeo','🎲 Guía','ℹ️ Info'];
+const $=id=>document.getElementById(id);
+const el=(t,p,x,c)=>{const e=document.createElement(t);if(x)e.textContent=x;if(c)e.className=c;p.appendChild(e);return e};
+const order=['3.º de primaria','6.º de primaria','1.º de ESO','2.º de ESO'];
+const rank=c=>{const i=order.indexOf(c);return i<0?99:i};
+function fill(id,vals){vals.forEach(v=>el('option',$(id),v).value=v)}
+fill('fb',[...new Set(CUBES.map(c=>c.book))].sort());
+fill('fc',[...new Set(CUBES.flatMap(c=>c.courses))].sort((a,b)=>rank(a)-rank(b)));
+fill('fa',[...new Set(CUBES.map(c=>c.author))].sort());
+let downloads=null;
+async function save(c){
+  try{const r=await fetch('plantillas/'+c.pdf);if(!r.ok)throw 0;
+    await downloads.save({filename:c.pdf,data:await r.blob()});$('msg').textContent=''}
+  catch(e){$('msg').textContent='No se ha descargado '+c.pdf+'. Inténtalo de nuevo.'}
+}
+// Una sola tarjeta por libro; cada curso apunta a su versión del cubo
+const BOOKS=[...new Set(CUBES.map(c=>c.book))].map(book=>({book,
+  opts:CUBES.filter(c=>c.book===book).flatMap(cube=>cube.courses.map(course=>({course,cube}))).sort((x,y)=>rank(x.course)-rank(y.course))}));
+const chosen={};
+const INFO={"El Principito": {"img": "portadas/principito.jpg", "pub": "Adaptación a Lectura Fácil (financiada por Fundación ONCE)", "pages": 96, "syn": "Un aviador averiado en el desierto conoce a un niño llegado de un pequeño asteroide. El principito le cuenta sus viajes por otros planetas, su cariño por una rosa y lo que aprendió con un zorro. Una historia sobre la amistad, el cuidado y todo aquello que solo se ve bien con el corazón.", "bio": "Antoine de Saint-Exupéry (Lyon, 1900-1944) fue escritor y aviador francés. Voló como piloto de correo por Europa, África y Sudamérica, experiencia que inspiró libros como «Vuelo nocturno» y «Tierra de hombres». Publicó «El principito» en 1943. Desapareció en 1944 durante un vuelo de reconocimiento en la Segunda Guerra Mundial."}, "Alicia en el País de las Maravillas": {"img": "portadas/alicia.jpg", "pub": "Ediciones del Sur (2003)", "pages": 124, "syn": "Alicia sigue a un conejo blanco con chaleco y reloj, cae por su madriguera y llega a un mundo donde nada obedece a la lógica. Crece y encoge, conversa con una oruga y con un gato que desaparece, asiste a una merienda disparatada y se enfrenta a la Reina de Corazones.", "bio": "Lewis Carroll es el seudónimo de Charles Lutwidge Dodgson (1832-1898), escritor, matemático, lógico y fotógrafo británico. Fue profesor de matemáticas en Oxford. La historia de Alicia nació de un relato que improvisó para las hermanas Liddell en un paseo en barca. Después publicó «A través del espejo» (1871)."}, "Juul": {"img": "portadas/juul.jpg", "pub": "Lóguez", "pages": 32, "syn": "Juul sufre las burlas continuas de otros niños, que le hacen sentirse cada vez peor consigo mismo. Nora se acerca, le acompaña y le escucha. Un álbum duro sobre el acoso escolar y la importancia de no mirar hacia otro lado. Para leer siempre con una persona adulta.", "bio": "Gregie de Maeyer (Kruibeke, Bélgica, 1951-1998) fue un ilustrador y escritor flamenco de literatura infantil y juvenil. Empezó como dibujante y desde 1985 escribió sus propios libros. «Juul» (1996), con imágenes del artista Koen Vanmechelen, recibió en Alemania el premio de la paz Gustav Heinemann."}};
+function cover(g,parent){const i=INFO[g]||{};
+  if(i.img){const m=el('img',parent,'','cover');m.src=i.img;m.alt='Portada de '+g}
+  else if(i.coverUrl){const l=el('a',parent,g+' · Ver portada ↗','cover nocover');l.href=i.coverUrl;l.target='_blank';l.rel='noopener'}
+  else el('div',parent,g,'cover nocover')}
+function popup(kind,g,author){
+  const i=INFO[g],d=$('pop'),b=$('popbody');b.textContent='';
+  el('h2',b,kind==='syn'?g:author).id='poptitle';
+  if(kind==='syn'){const h=el('div',b,'','head');cover(g,h);const m=el('dl',h);
+    [['Título',g],['Autor',author],['Editorial',i.pub],['Páginas',i.pages]].forEach(([k,v])=>{el('dt',m,k);el('dd',m,String(v))});}
+  el('p',b,i[kind]);
+  if(kind==='syn'&&i.link&&!i.coverUrl){const l=el('a',el('p',b),'Ver la portada en la web de la editorial');l.href=i.link;l.target='_blank';l.rel='noopener'}
+  d.showModal();
+}
+function render(){
+  const b=$('fb').value,k=$('fc').value,a=$('fa').value,body=$('rows');body.textContent='';
+  const list=BOOKS.filter(g=>(!b||g.book===b)&&(!k||g.opts.some(o=>o.course===k))&&(!a||g.opts[0].cube.author===a));
+  $('count').textContent=list.length+(list.length===1?' iCubo':' iCubos')+' de '+BOOKS.length;
+  list.forEach(g=>{
+    const o=g.opts.find(o=>o.course===(k||chosen[g.book]))||g.opts[0],c=o.cube;
+    const card=el('article',body,'','card'),top=el('div',card,'','top'),nav=el('nav',top,'','faces');
+    nav.setAttribute('aria-label','Caras del iCubo de '+g.book);
+    c.faces.forEach((u,i)=>{const l=el('a',nav,NAMES[i],'face');l.href=u;l.target='_blank';l.rel='noopener';
+      if(c.notes&&c.notes[i])el('span',l,c.notes[i],'tag')});
+    cover(g.book,top);
+    const m=el('div',card,'','meta');el('strong',m,c.book);el('span',m,c.author,'sub');
+    if(g.opts.length===1)el('span',m,o.course,'sub');
+    else{const box=el('div',m,'','courses');box.setAttribute('role','group');box.setAttribute('aria-label','Curso de '+g.book);
+      g.opts.forEach(x=>{const btn=el('button',box,x.course);btn.type='button';btn.setAttribute('aria-pressed',x===o);btn.dataset.k=g.book+x.course;
+        btn.onclick=()=>{chosen[g.book]=x.course;if(k)$('fc').value=x.course;render();
+          document.querySelector('[data-k="'+g.book+x.course+'"]').focus()}})}
+    if(c.book==='Juul')el('span',m,'Leer con una persona adulta','tag');
+    if(INFO[g.book]){const bar=el('div',m,'','courses');
+      [['syn','📘 Sinopsis'],['bio','✍️ Autor']].forEach(([k2,t])=>{const btn=el('button',bar,t);btn.type='button';btn.setAttribute('aria-haspopup','dialog');btn.onclick=()=>popup(k2,g.book,c.author)})}
+    if(downloads){const btn=el('button',card,'⬇ Descargar plantilla','dl');btn.type='button';btn.onclick=()=>save(c)}
+    else{const l=el('a',card,'⬇ Descargar plantilla','dl');l.href='plantillas/'+c.pdf;l.download=c.pdf}
+  });
+  if(!list.length)el('p',body,'No hay iCubos con esa combinación. Prueba a quitar algún filtro.');
+}
+$('f').addEventListener('change',render);
+$('pop').addEventListener('click',e=>{if(e.target===$('pop'))$('pop').close()});
+$('f').addEventListener('reset',()=>setTimeout(render));
+render();
+if(window.claude&&claude.use)claude.use('downloads').then(d=>{if(d){downloads=d;render()}});
+
+// Cubo decorativo: los dibujos imitan un QR pero no se escanean
+const faces=['rotateY(0deg)','rotateY(90deg)','rotateY(180deg)','rotateY(-90deg)','rotateX(90deg)','rotateX(-90deg)'];
+const colors=['#ef8232','#e11','#2b87a0','#d32f2f','#14b8bd','#444'];
+faces.forEach((t,n)=>{
+  let r='',seed=n*97+13;const N=17;
+  const finder=(x,y)=>`<path d="M${x} ${y}h5v5h-5z" /><path fill="#fff" d="M${x+1} ${y+1}h3v3h-3z"/><path d="M${x+2} ${y+2}h1v1h-1z"/>`;
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){seed=(seed*16807)%2147483647;
+    const corner=(x<6&&y<6)||(x>10&&y<6)||(x<6&&y>10), mid=x>5&&x<11&&y>5&&y<11;
+    if(!corner&&!mid&&seed%100<48)r+=`M${x} ${y}h1v1h-1z`}
+  const s=el('span',$('cube'));s.style.setProperty('--c',colors[n]);
+  s.style.transform=t+' translateZ(calc(var(--s) / 2))';
+  s.innerHTML=`<svg viewBox="0 0 17 17" aria-hidden="true" shape-rendering="crispEdges"><path d="${r}"/>${finder(0,0)}${finder(12,0)}${finder(0,12)}<circle cx="8.5" cy="8.5" r="2.4" fill="${colors[n]}"/></svg>`;
+});
+let x=-24,y=35;
+function spin(){const turn=()=>(Math.random()<.5?-1:1)*(60+Math.random()*140);x+=turn();y+=turn();
+  $('cube').style.transform=`rotateX(${x}deg) rotateY(${y}deg)`}
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches){setTimeout(spin,300);setInterval(spin,2200)}
+</script>
+</body>
+</html>
